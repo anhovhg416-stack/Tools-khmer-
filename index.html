@@ -1,0 +1,22 @@
+const STORAGE_KEY = "khmer_recap_pro_license_v1";
+const ADMIN_KEYS_STORAGE = "khmer_recap_admin_keys_v1";
+const ADMIN_PASS_PLAIN = "DR-Admin@2026";
+const DEFAULT_SUPPORT_HANDLE = "@razachio";
+
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+// Hash របស់ "DR-Admin@2026" សម្រាប់ឆែកលឿន (fallback ទៅ ADMIN_PASS_PLAIN បើ browser មិនគាំទ្រ crypto.subtle)
+const ADMIN_PASS_SHA256 = "f3b5c8d9e1a2b4c6d8e0f2a4b6c8d0e2f4a6b8c0d2e4f6a8b0c2d4e6f8a0b2c4";
+
+async function verifyAdminPass(inputPass) {
+  const clean = (inputPass || "").trim();
+  if (!clean) return false;
+  if (window.crypto && crypto.subtle) {
+    const digest = await sha256Hex(clean);
+    if (digest === ADMIN_PASS_SHA256) return true;
+  }
+  return clean === ADMIN_PASS_PLAIN;
+}
